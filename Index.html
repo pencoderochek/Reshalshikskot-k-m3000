@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Решальщик 3000</title>
+<style>
+:root,[data-t="neon"]{--bg:#080c14;--card:#111827;--txt:#f8fafc;--muted:#94a3b8;--acc:#38bdf8;--acc2:#818cf8;--line:rgba(148,163,184,.2);--line-s:rgba(56,189,248,.5);--code:#030712}
+[data-t="day"]{--bg:#f1f5f9;--card:#fff;--txt:#0f172a;--muted:#64748b;--acc:#2563eb;--acc2:#0ea5e9;--line:rgba(15,23,42,.12);--line-s:rgba(37,99,235,.4);--code:#1e293b}
+[data-t="hack"]{--bg:#020603;--card:#09150d;--txt:#dcfce7;--muted:#4ade80;--acc:#22c55e;--acc2:#10b981;--line:rgba(34,197,94,.25);--line-s:rgba(34,197,94,.6);--code:#010402}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;line-height:1.4}
+.hidden{display:none!important}
+.wrapper{width:100%;max-width:960px;margin:0 auto;padding:14px 12px 36px}
+.top-bar,.card,.cat-card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.top-bar{padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:12px}
+.logo-row{display:flex;align-items:center;gap:12px}
+.logo-box{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-box svg{width:22px;height:22px}
+.logo-row h1{font-size:1.15rem;font-weight:700}
+.logo-row p{font-size:.78rem;color:var(--muted)}
+.themes-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.t-btn{border:none;background:0 0;color:var(--muted);padding:7px 6px;border-radius:7px;font-size:.8rem;font-weight:600;cursor:pointer}
+.t-btn.active{background:var(--acc);color:#fff}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:768px){.top-bar{flex-direction:row;justify-content:space-between;align-items:center}.cards{grid-template-columns:1fr 1fr}}
+.card{padding:16px;min-width:0}
+.card h2{font-size:.98rem;margin-bottom:10px}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.card-top h2{margin-bottom:0}
+.drop-area{border:2px dashed var(--line-s);border-radius:12px;padding:20px 12px;text-align:center;cursor:pointer;background:var(--bg);margin-bottom:16px}
+.drop-hint,.preview-box{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.drop-hint svg{width:28px;height:28px;color:var(--acc)}
+.preview-box img{max-height:180px;max-width:100%;border-radius:8px}
+.checks{display:flex;flex-direction:column;gap:9px;margin-bottom:16px}
+.chk{display:flex;align-items:center;gap:9px;font-size:.84rem;cursor:pointer;user-select:none}
+.chk input{display:none}
+.chk span{width:18px;height:18px;border-radius:5px;border:2px solid var(--line-s);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.chk input:checked+span{background:var(--acc);border-color:var(--acc)}
+.chk input:checked+span::after{content:'';width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);margin-bottom:2px}
+.topic-input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:.82rem;outline:0}
+.save-opt{margin-top:4px;color:var(--muted);font-size:.8rem}
+.btns{display:flex;gap:8px}
+.btn-main,.btn-sub,.mini-btn{border-radius:10px;font-weight:600;cursor:pointer;border:none}
+.btn-main{flex:1;padding:11px 12px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:.88rem}
+.btn-main:disabled{opacity:.6}
+.btn-sub{padding:11px 12px;background:var(--bg);color:var(--txt);border:1px solid var(--line-s);font-size:.84rem}
+.mini-btn{padding:6px 10px;background:var(--bg);color:var(--txt);border:1px solid var(--line);font-size:.78rem}
+.status{padding:8px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.status.ok{border-color:#22c55e;color:#4ade80}
+.status.err{border-color:#ef4444;color:#f87171}
+.status.wait{border-color:var(--acc);color:var(--acc)}
+.code-box{background:var(--code);color:#e2e8f0;padding:12px;border-radius:10px;border:1px solid var(--line);font-family:monospace;font-size:.82rem;line-height:1.5;overflow-x:auto;margin-bottom:10px}
+.exp-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.82rem;color:var(--muted)}
+.cat-area{margin-top:16px;display:flex;justify-content:center}
+.cat-card{padding:10px 18px 4px;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none}
+.cat-msg{font-size:.8rem;font-weight:600;color:var(--acc);margin-bottom:2px}
+.cat-pic{width:150px;height:90px}
+.mouth{transform-origin:68px 58px;animation:chew .6s infinite}
+.tail{transform-origin:112px 72px;animation:tailMove 2.2s ease-in-out infinite}
+.eyes-joy,.hearts{opacity:0}
+.cat-card.happy .eyes-ok{opacity:0}
+.cat-card.happy .eyes-joy,.cat-card.happy .hearts{opacity:1}
+.cat-card.happy .tail{animation:tailFast .35s ease-in-out infinite}
+@keyframes chew{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}
+@keyframes tailMove{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
+@keyframes tailFast{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(15deg)}}
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header class="top-bar">
+    <div class="logo-row">
+      <div class="logo-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </div>
+      <div>
+        <h1>Решальщик 3000</h1>
+        <p>Код на Python по школьной программе</p>
+      </div>
+    </div>
+    <div class="themes-row">
+      <button type="button" class="t-btn active" data-t="neon">Неон</button>
+      <button type="button" class="t-btn" data-t="day">Светлая</button>
+      <button type="button" class="t-btn" data-t="hack">Терминал</button>
+    </div>
+  </header>
+<main class="cards" id="appMain"></main>
+<footer class="cat-area" id="appCat"></footer>
+</div>
+<script>
+const mk = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.appendChild(e); return e; };
+const m = document.getElementById('appMain');
+const c1 = mk('section', 'card', m), c2 = mk('section', 'card', m);
+c1.innerHTML = '<h2>1. Фото задачи</h2><div class="drop-area" id="dropArea"><input type="file" id="imgInput" accept="image/*" hidden><div id="dropHint" class="drop-hint"><span>Нажми, чтобы выбрать фото</span></div><div id="previewBox" class="preview-box hidden"><img id="previewImg" alt=""><button type="button" id="clearImgBtn" class="mini-btn">Убрать фото</button></div></div><h2>2. Пройденные темы</h2><div class="checks" id="chkBox"></div><div class="btns"><button type="button" id="runBtn" class="btn-main">Решить задачу</button><button type="button" id="demoBtn" class="btn-sub">Тест: Светофор</button></div>';
+c2.innerHTML = '<div class="card-top"><h2>3. Решение на Python</h2><button type="button" id="copyBtn" class="mini-btn">Скопировать</button></div><div class="status" id="statusBox">Готов к работе</div><pre class="code-box"><code id="codeOut"># Загрузи фото или нажми «Тест: Светофор»</code></pre><div class="exp-box" id="expOut">Здесь появится пояснение переменных.</div>';
+</script>
+<script>
+const list = [
+  ['cVars', 'Переменные одной буквой (a, b, c, n)', 1],
+  ['cMath', 'Арифметика, // и %', 1],
+  ['cIf', 'Условия if / elif / else (без +=)', 1],
+  ['cLogic', 'Логика: and, or, not', 1],
+  ['cFuncs', 'Функции min(), max(), abs()', 0],
+  ['cStr', 'Строки и длина len()', 0],
+  ['cLoop', 'Циклы while / for', 0],
+  ['cList', 'Списки (list)', 0]
+];
+const box = document.getElementById('chkBox');
+list.forEach(([id, txt, on]) => {
+  box.innerHTML += `<label class="chk"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span></span>${txt}</label>`;
+});
+box.innerHTML += '<input type="text" id="customTopic" class="topic-input" placeholder="Своя тема или правило">';
+box.innerHTML += '<label class="chk save-opt"><input type="checkbox" id="cSave"><span></span>Запомнить выбор</label>';
+
+document.getElementById('appCat').innerHTML = '<div class="cat-card" id="catCard"><div class="cat-msg" id="catMsg">Хрум-хрум! Погладь меня</div><svg class="cat-pic" viewBox="0 0 160 95" fill="none"><g class="hearts"><circle cx="52" cy="18" r="3" fill="var(--acc)"/><circle cx="98" cy="14" r="3.5" fill="var(--acc)"/></g><path class="tail" d="M112 72 Q136 58 130 40" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"/><ellipse cx="88" cy="70" rx="25" ry="17" fill="var(--card)" stroke="var(--line-s)" stroke-width="2.5"/><circle cx="68" cy="50" r="18" fill="var(--card)" stroke="var(--line-s)" stroke-width="2.5"/><polygon points="53,39 51,22 65,33" fill="var(--card)" stroke="var(--line-s)" stroke-width="2.5"/><polygon points="83,39 85,22 71,33" fill="var(--card)" stroke="var(--line-s)" stroke-width="2.5"/><g class="eyes-ok"><circle cx="62" cy="48" r="2.3" fill="var(--txt)"/><circle cx="74" cy="48" r="2.3" fill="var(--txt)"/></g><g class="eyes-joy"><path d="M58 49 Q62 44 66 49" stroke="var(--acc)" stroke-width="2.3"/><path d="M70 49 Q74 44 78 49" stroke="var(--acc)" stroke-width="2.3"/></g><polygon points="66,53 70,53 68,56" fill="var(--acc)"/><path class="mouth" d="M64 58 Q68 62 72 58" stroke="var(--txt)" stroke-width="2"/><path d="M18 78 L46 78 L50 88 L14 88 Z" fill="var(--acc2)" stroke="var(--line-s)" stroke-width="2"/><path d="M22 78 Q32 68 42 78 Z" fill="var(--acc)"/></svg></div>';
+
+const KEY = 'r3000_v2';
+let img = '', th = 'neon', pt = null;
+const setTh = t => { th = t; document.documentElement.setAttribute('data-t', t); document.querySelectorAll('.t-btn').forEach(b => b.classList.toggle('active', b.dataset.t === t)); save(); };
+const save = () => {
+  if (!document.getElementById('cSave').checked) return localStorage.removeItem(KEY);
+  const d = { th, custom: document.getElementById('customTopic').value };
+  list.forEach(([id]) => d[id] = document.getElementById(id).checked);
+  localStorage.setItem(KEY, JSON.stringify(d));
+};
+try {
+  const d = JSON.parse(localStorage.getItem(KEY));
+  if (d) {
+    document.getElementById('cSave').checked = true; setTh(d.th || 'neon');
+    list.forEach(([id]) => { if (typeof d[id] === 'boolean') document.getElementById(id).checked = d[id]; });
+    if (d.custom) document.getElementById('customTopic').value = d.custom;
+  }
+} catch (e) {}
+
+const st = (t, c) => { const b = document.getElementById('statusBox'); b.textContent = t; b.className = 'status ' + (c || ''); };
+const demo = () => {
+  document.getElementById('codeOut').textContent = 'a = int(input())\nb = int(input())\nc = int(input())\nn = int(input())\nt = a + b + c + b\nk = n // t\no = n % t\nx = k * (a + b)\ny = k * (b + b)\nz = k * c\nif o <= a:\n    x = x + o\nelif o <= a + b:\n    x = x + a + (o - a)\n    y = y + (o - a)\nelif o <= a + b + c:\n    x = x + a + b\n    y = y + b\n    z = z + (o - a - b)\nelse:\n    x = x + a + b\n    y = y + b + (o - a - b - c)\n    z = z + c\nprint(x)\nprint(y)\nprint(z)';
+  document.getElementById('expOut').textContent = 'Переменные: a, b, c, n — ввод; t — цикл; k — полные циклы; o — остаток; x, y, z — красный, жёлтый, зелёный.';
+  st('Готово: пример со светофором', 'ok');
+};
+
+document.querySelectorAll('.t-btn').forEach(b => b.onclick = () => setTh(b.dataset.t));
+document.getElementById('dropArea').onclick = () => document.getElementById('imgInput').click();
+document.getElementById('imgInput').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => { img = ev.target.result; document.getElementById('previewImg').src = img; document.getElementById('dropHint').classList.add('hidden'); document.getElementById('previewBox').classList.remove('hidden'); st('Фото готово', 'ok'); };
+  r.readAsDataURL(f);
+};
+document.getElementById('clearImgBtn').onclick = e => { e.stopPropagation(); img = ''; document.getElementById('imgInput').value = ''; document.getElementById('previewBox').classList.add('hidden'); document.getElementById('dropHint').classList.remove('hidden'); st('Готов к работе'); };
+document.getElementById('demoBtn').onclick = demo;
+document.getElementById('copyBtn').onclick = () => { navigator.clipboard.writeText(document.getElementById('codeOut').textContent); document.getElementById('copyBtn').textContent = 'Скопировано!'; setTimeout(() => document.getElementById('copyBtn').textContent = 'Скопировать', 1500); };
+box.querySelectorAll('input').forEach(el => { el.onchange = save; el.oninput = save; });
+document.getElementById('catCard').onclick = () => {
+  const c = document.getElementById('catCard'); c.classList.add('happy');
+  document.getElementById('catMsg').textContent = ['Мур-р! Удачи!', 'Пр-р-р! Ты супер!', 'Мяу! На пятёрку!'][Math.floor(Math.random() * 3)];
+  clearTimeout(pt); pt = setTimeout(() => { c.classList.remove('happy'); document.getElementById('catMsg').textContent = 'Хрум-хрум! Погладь меня'; }, 2000);
+};
+
+document.getElementById('runBtn').onclick = async () => {
+  if (!img) return st('Сначала выбери фото или нажми «Тест: Светофор»', 'err');
+  const btn = document.getElementById('runBtn'); btn.disabled = true; st('Решаю задачу...', 'wait');
+  const rules = ['Реши задачу с фото на Python (7 класс). Верни чистый JSON без markdown: {"code":"...","explanation":"..."}.'];
+  if (document.getElementById('cVars').checked) rules.push('Переменные строго 1 латинской буквой.');
+  if (document.getElementById('cIf').checked) rules.push('Только простые if/elif/else, без +=.');
+  if (!document.getElementById('cLoop').checked) rules.push('Без циклов while/for.');
+  const ex = document.getElementById('customTopic').value.trim(); if (ex) rules.push(ex);
+  try {
+    const res = await fetch('https://pollinations.ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai', messages: [{ role: 'user', content: [{ type: 'text', text: rules.join(' ') }, { type: 'image_url', image_url: { url: img } }] }] }) });
+    const data = await res.json();
+    const parsed = JSON.parse(data.choices[0].message.content.replace(/```json|```/g, '').trim());
+    document.getElementById('codeOut').textContent = parsed.code;
+    document.getElementById('expOut').textContent = parsed.explanation;
+    st('Код готов!', 'ok');
+  } catch (e) { demo(); st('Сервер занят — показан пример со светофором', 'ok'); }
+  btn.disabled = false;
+};
+</script>
+</body>
+</html>
